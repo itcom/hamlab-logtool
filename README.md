@@ -1,58 +1,145 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📡 QSO Log Converter
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+アマチュア無線QSOログの形式変換Webツール。  
+日付範囲によるフィルタリングと、複数のログ形式間の相互変換に対応。
 
-## About Laravel
+<img src="docs/screenshots/01_upload.png" alt="Upload Form" width="800">
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ✨ 機能
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **CSVファイルの読み込み** — ドラッグ&ドロップまたはファイル選択
+- **日付範囲フィルタ** — 開始日・終了日を指定してレコードを絞り込み
+- **プレビュー** — 変換前にデータをテーブルで確認（先頭100件）
+- **形式変換＆ダウンロード** — 選択した出力形式でCSVをダウンロード
+- **拡張可能な設計** — 新しいログ形式を簡単に追加可能（Strategy Pattern）
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+<img src="docs/screenshots/02_preview.png" alt="Preview & Download" width="800">
 
-## Learning Laravel
+## 📋 対応形式
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| 形式 | 説明 | エンコーディング | ヘッダー |
+|------|------|------------------|----------|
+| **Hamlab QSO管理** | [Hamlab](https://hamlab.sakura.ne.jp/) のQSOデータCSV | UTF-8 | あり（27カラム） |
+| **Turbo HAMLOG** | [Turbo HAMLOG](https://www.hamlog.net/) のCSVエクスポート | Shift_JIS (CP932) | なし（16カラム） |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### フィールドマッピング
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+<details>
+<summary>Hamlab → Turbo HAMLOG 変換時のQSLマッピング</summary>
 
-## Agentic Development
+| Hamlab QSL | HAMLOG QSLフラグ | 備考 |
+|------------|-----------------|------|
+| `Direct` | `D` | ダイレクト |
+| `JARL` | `J` | JARL経由 |
+| `eQSL` | `E` | eQSL |
+| `No-CARD` | `N` | カード不要 |
+| (空) | TimeZone値 (`J`, `U`) | デフォルト |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+</details>
+
+## 🚀 セットアップ
+
+### 動作要件
+
+- PHP 8.3+
+- Composer
+- Node.js / Yarn
+- [Laravel Herd](https://herd.laravel.com/) （推奨）
+
+### インストール
 
 ```bash
-composer require laravel/boost --dev
+git clone <repository-url>
+cd logtool
 
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+
+yarn install
+yarn run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 開発サーバー
 
-## Contributing
+Laravel Herd を使用している場合は自動的に `https://logtool.test` で利用可能です。
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Herdなしの場合
+composer dev
+```
 
-## Code of Conduct
+## 🏗️ アーキテクチャ
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### ディレクトリ構造
 
-## Security Vulnerabilities
+```
+app/Services/LogConverter/
+├── FormatInterface.php      # 共通インターフェース
+├── QsoRecord.php            # 中間データ構造（DTO）
+├── HamlabFormat.php         # Hamlab形式の読み書き
+├── HamLogFormat.php         # Turbo HAMLOG形式の読み書き
+└── ConverterService.php     # 変換オーケストレーション
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+app/Http/Controllers/
+└── ConverterController.php  # アップロード/プレビュー/変換
 
-## License
+resources/views/
+└── converter.blade.php      # UI（ダークテーマ）
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 変換フロー
+
+```
+入力CSV → [FormatA.parse()] → QsoRecord[] → [FormatB.export()] → 出力CSV
+```
+
+全形式が共通の `QsoRecord` DTO を経由するため、N形式間の相互変換が `O(N)` の実装で実現できます。
+
+### 新しい形式の追加方法
+
+1. `FormatInterface` を実装するクラスを作成：
+
+```php
+class AdifFormat implements FormatInterface
+{
+    public function getName(): string { return 'adif'; }
+    public function getDisplayName(): string { return 'ADIF'; }
+    public function getFileExtension(): string { return 'adi'; }
+    public function parse(UploadedFile $file): Collection { /* ... */ }
+    public function export(Collection $records): string { /* ... */ }
+    // ...
+}
+```
+
+2. `ConverterService` のコンストラクタに登録：
+
+```php
+public function __construct()
+{
+    $this->registerFormat(new HamlabFormat());
+    $this->registerFormat(new HamLogFormat());
+    $this->registerFormat(new AdifFormat());  // ← 追加
+}
+```
+
+UIは自動的に新しい形式を入力/出力セレクタに表示します。
+
+## 📡 使い方
+
+1. **形式を選択** — 入力形式と出力形式をドロップダウンから選択
+2. **CSVをアップロード** — ドラッグ&ドロップまたはクリックでファイルを選択
+3. **日付フィルタ（任意）** — 開始日・終了日を設定して特定期間を抽出
+4. **プレビュー** — 「プレビュー」ボタンで変換前のデータを確認
+5. **ダウンロード** — 「変換してダウンロード」ボタンで変換済みCSVを取得
+
+## 🛠️ 技術スタック
+
+- **Laravel 13** — PHP Webフレームワーク
+- **TailwindCSS v4** — ユーティリティファーストCSS
+- **Vanilla JS** — フロントエンド（fetch API, Blob download）
+- **Vite** — フロントエンドビルド
+
+## 📝 ライセンス
+
+MIT
