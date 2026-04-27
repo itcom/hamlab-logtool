@@ -17,23 +17,23 @@
 
 ## 📋 対応形式
 
-| 形式 | 説明 | エンコーディング | ヘッダー |
-|------|------|------------------|----------|
-| **Hamlab QSO管理** | [Hamlab](https://hamlab.sakura.ne.jp/) のQSOデータCSV | UTF-8 | あり（27カラム） |
-| **Turbo HAMLOG** | [Turbo HAMLOG](https://www.hamlog.net/) のCSVエクスポート | Shift_JIS (CP932) | なし（16カラム） |
+| 形式               | 説明                                                     | エンコーディング  | ヘッダー         |
+| ------------------ | -------------------------------------------------------- | ----------------- | ---------------- |
+| **Hamlab QSO管理** | [Hamlab](https://hamlab.jp/) のQSOデータCSV              | UTF-8             | あり（27カラム） |
+| **Turbo HAMLOG**   | [Turbo HAMLOG](https://hamlog.xii.jp/) のCSVエクスポート | Shift_JIS (CP932) | なし（16カラム） |
 
 ### フィールドマッピング
 
 <details>
 <summary>Hamlab → Turbo HAMLOG 変換時のQSLマッピング</summary>
 
-| Hamlab QSL | HAMLOG QSLフラグ | 備考 |
-|------------|-----------------|------|
-| `Direct` | `D` | ダイレクト |
-| `JARL` | `J` | JARL経由 |
-| `eQSL` | `E` | eQSL |
-| `No-CARD` | `N` | カード不要 |
-| (空) | TimeZone値 (`J`, `U`) | デフォルト |
+| Hamlab QSL | HAMLOG QSLフラグ      | 備考       |
+| ---------- | --------------------- | ---------- |
+| `Direct`   | `D`                   | ダイレクト |
+| `JARL`     | `J`                   | JARL経由   |
+| `eQSL`     | `E`                   | eQSL       |
+| `No-CARD`  | `N`                   | カード不要 |
+| (空)       | TimeZone値 (`J`, `U`) | デフォルト |
 
 </details>
 
@@ -49,7 +49,7 @@
 ### インストール
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/itcom/hamlab-logtool.git logtool
 cd logtool
 
 composer install
